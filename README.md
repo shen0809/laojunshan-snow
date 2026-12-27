@@ -37,3 +37,21 @@
 目前最大阻塞不是网页代码，而是尚未取得老君山真实三维模型及授权。大疆公开项目视频附有联系入口，但正式申请可能需要联系人、公司/机构等信息；不得虚构身份或擅自提交个人资料。
 
 在模型授权到位前，继续维护真实全景体验，并保持页面对素材性质的准确说明。
+
+## 网页端真实三维显示方案（已完成技术选型）
+
+模型取得并获得许可后，优先评估 PlayCanvas SuperSplat Viewer：
+
+- 官方项目：https://github.com/playcanvas/supersplat-viewer
+- 官方嵌入说明：https://developer.playcanvas.com/user-manual/supersplat/viewer/
+- 官方自托管说明：https://developer.playcanvas.com/user-manual/supersplat/viewer/self-hosting/
+- 许可证：SuperSplat Viewer 开源仓库采用 MIT 许可证；部署时仍需保留相应版权/许可声明。
+- 支持的场景数据包括 PLY、压缩 PLY、SOG 等；官方说明支持 orbit、fly、walk 等相机模式，并可配置碰撞资产。
+- 渲染器可使用 WebGPU，并可回退到 WebGL；手机端需要对实际设备做性能测试，不能仅凭桌面效果判断。
+
+接入策略：
+1. 不直接将未经授权的场景文件上传到仓库。
+2. 先用授权方提供的低分辨率样例验证格式与效果。
+3. 优先采用压缩 SOG 或分层/渐进加载方案，评估手机端首屏时间和内存。
+4. 如需真正“走路”，需要额外的碰撞网格或体素碰撞数据；仅有 3DGS 外观并不自动意味着可准确行走。
+5. 在真实模型、授权和手机端测试全部通过前，主页面仍保持真实 360° 全景入口。
