@@ -71,7 +71,6 @@ button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:
     {id:'terrain-shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.28,'hillshade-shadow-color':'#34414a','hillshade-highlight-color':'#f3f5f5','hillshade-illumination-direction':315}},
     {id:'mountain-trails-casing',type:'line',source:'osm','source-layer':'transportation','minzoom':13,filter:['match',['get','class'],['path','track','footway','steps'],true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#33291f','line-width':['interpolate',['linear'],['zoom'],13,1.2,17,4.5],'line-opacity':0.82}},
     {id:'mountain-trails',type:'line',source:'osm','source-layer':'transportation','minzoom':13,filter:['match',['get','class'],['path','track','footway','steps'],true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#f2d49a','line-width':['interpolate',['linear'],['zoom'],13,0.7,17,2.7],'line-opacity':0.95}},
-    {id:'local-buildings-3d',type:'fill-extrusion',source:'osm','source-layer':'building','minzoom':15,paint:{'fill-extrusion-color':'#8e8578','fill-extrusion-height':['coalesce',['get','render_height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.92}},
     {id:'local-place-labels',type:'symbol',source:'osm','source-layer':'poi','minzoom':14,filter:['all',['has','name']],layout:{'text-field':['get','name'],'text-size':['interpolate',['linear'],['zoom'],14,10,17,13],'text-font':['Noto Sans Regular'],'text-anchor':'top','text-offset':[0,0.6],'text-allow-overlap':false},paint:{'text-color':'#fff7df','text-halo-color':'#342d24','text-halo-width':1.5}}
    ],
   },
@@ -82,7 +81,8 @@ button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:
  });
  map.addControl(new maplibregl.NavigationControl({showCompass:false,showZoom:false}),'top-right');
  let ready=false,yaw=18,pitch=68,running=false,joy={x:0,y:0},lastFrame=0;
- map.on('load',()=>{ready=true;document.getElementById('status').textContent='地图已启动，正在加载卫星影像…';try{map.setTerrain({source:'dem',exaggeration:1.45});}catch(err){document.getElementById('status').textContent='卫星地图已启动；地形增强暂不可用';}map.setFog({color:'#d7e0e5','high-color':'#b7cbd6','horizon-blend':0.12,'space-color':'#b8cbd5','star-intensity':0});});
+ map.on('load',()=>{ready=true;document.getElementById('status').textContent='地形已启动，正在载入卫星影像…';try{map.setTerrain({source:'dem',exaggeration:1.45});}catch(err){document.getElementById('status').textContent='卫星地图已启动；地形增强暂不可用';}map.setFog({color:'#d7e0e5','high-color':'#b7cbd6','horizon-blend':0.12,'space-color':'#b8cbd5','star-intensity':0});});
+ map.on('idle',()=>{if(ready){document.getElementById('status').textContent='卫星影像与真实地形已载入';}});
  map.on('error',e=>{const msg=e.error?.message||'未知地图错误';document.getElementById('status').textContent='地图资源加载异常：'+msg.slice(0,90);fail.style.display='block';fail.textContent='地图资源加载异常：'+msg+'。如果卫星图层未显示，请刷新重试。';});
  document.getElementById('start').onclick=e=>{e.preventDefault();document.getElementById('cover').style.display='none';if(ready)document.getElementById('status').textContent='真实地形漫游已开始';};
  const stick=document.getElementById('stick'),knob=document.getElementById('knob');let stickOn=false;
