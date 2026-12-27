@@ -6,40 +6,74 @@
 <meta name="theme-color" content="#101b22">
 <title>云游老君山｜沉浸式实景体验</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b22;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
-#scene{position:fixed;inset:0;background:#101b22}iframe{width:100%;height:100%;border:0;background:#101b22}
-.top{position:fixed;z-index:3;top:env(safe-area-inset-top,0);left:0;right:0;padding:14px 15px 38px;background:linear-gradient(#081117d9,transparent);pointer-events:none}
-h1{font-size:19px;margin:0 0 4px;letter-spacing:.04em}.sub{font-size:11px;color:#d0dce1}
-.panel{position:fixed;z-index:4;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0));padding:13px;border:1px solid #ffffff35;border-radius:17px;background:#10212cdb;backdrop-filter:blur(14px);box-shadow:0 10px 36px #0008}
-.row{display:flex;gap:8px;flex-wrap:wrap}a,button{font:inherit;text-decoration:none;border:1px solid #ffffff55;border-radius:11px;padding:10px 12px;color:#fff;background:#243d49;font-size:12px;display:inline-flex;align-items:center;justify-content:center;min-height:40px}
-a.primary{background:#d9b875;color:#1b1b17;border-color:#e9ce91;font-weight:750;flex:1}
-a.secondary{flex:1}button{cursor:pointer}
-.note{font-size:11px;line-height:1.55;color:#c0cdd3;margin:9px 2px 0}
-#hint{position:fixed;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 13px;background:#07131ccc;border:1px solid #ffffff44;border-radius:12px;font-size:12px;display:none}
-#fallback{position:fixed;z-index:2;left:50%;top:46%;transform:translate(-50%,-50%);width:min(330px,88vw);padding:18px;border-radius:16px;background:#142a35ee;border:1px solid #ffffff44;text-align:center;display:none}
+:root{color-scheme:dark;--glass:#10212cdb;--line:#ffffff38;--gold:#d9b875}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b22;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#334d5a,#101b22 75%)}
+#tour{width:100%;height:100%;border:0;background:transparent;display:block}
+.top{position:fixed;z-index:3;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 15px 35px;background:linear-gradient(#071117d9,transparent);pointer-events:none}
+h1{font-size:18px;margin:0 0 3px;letter-spacing:.06em}.sub{font-size:10px;color:#d0dce1;letter-spacing:.04em}
+#hint{position:fixed;z-index:3;left:50%;top:76px;transform:translateX(-50%);padding:8px 12px;background:#07131cbb;border:1px solid var(--line);border-radius:20px;font-size:11px;white-space:nowrap;pointer-events:none;transition:opacity .5s}
+.toolbar{position:fixed;z-index:4;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:9px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 10px 36px #0008}
+button,a{font:inherit;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:#fff;background:#243d49;font-size:12px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;cursor:pointer}
+.toolbar .main{background:var(--gold);color:#1b1b17;border-color:#e9ce91;font-weight:800;flex:1}
+.toolbar button{min-width:76px}
+#guide{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));max-height:min(55vh,430px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:17px;background:#10212cf2;backdrop-filter:blur(16px);box-shadow:0 12px 42px #000a;display:none}
+#guide.open{display:block}.guidehead{display:flex;justify-content:space-between;align-items:center;gap:10px}.guidehead strong{font-size:15px}.close{min-height:32px;padding:5px 10px}
+#guide p{font-size:12px;line-height:1.7;color:#cbd8de;margin:9px 0}
+.sites{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.site{padding:10px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0a}.site b{display:block;font-size:12px;margin-bottom:3px}.site span{font-size:10px;line-height:1.5;color:#bdcbd2}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.links a{flex:1}
+#fallback{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,88vw);padding:18px;border-radius:16px;background:#142a35f2;border:1px solid var(--line);box-shadow:0 12px 40px #0009;text-align:center;display:none}
 #fallback p{font-size:12px;line-height:1.65;color:#d3e0e5}
-@media(min-width:760px){.panel{left:auto;right:20px;bottom:20px;width:360px}.top{padding-left:22px}}
+@media(min-width:760px){.toolbar{left:auto;right:20px;bottom:20px;width:390px}.top{padding-left:22px}#guide{left:auto;right:20px;bottom:78px;width:390px}}
+@media(max-height:470px) and (orientation:landscape){.top{padding-top:6px}.toolbar{left:50%;right:auto;transform:translateX(-50%);width:min(520px,94vw);bottom:5px;padding:5px}.toolbar button,.toolbar a{min-height:34px;padding:6px 9px}#guide{bottom:52px;max-height:65vh}}
 </style>
 </head>
 <body>
-<div id="scene"><iframe id="tour" title="老君山360度实景全景" src="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" allow="fullscreen; gyroscope; accelerometer; autoplay; xr-spatial-tracking" allowfullscreen></iframe></div>
-<div class="top"><h1>云游老君山</h1><div class="sub">沉浸式实景体验 · 手机横竖屏均可尝试</div></div>
-<div id="fallback"><b>正在打开老君山全景</b><p>如果画面没有加载，请点击下方“单独打开全景”。部分手机浏览器会限制网页内嵌全景。</p><a class="primary" href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">单独打开360°全景</a></div>
-<div class="panel">
- <div class="row">
-  <a class="primary" href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">进入360°实景全景</a>
-  <a class="secondary" href="https://fuxi.netease.com/case/50" target="_blank" rel="noopener">元豫宙数字场景</a>
- </div>
- <div class="row" style="margin-top:8px">
-  <a class="secondary" href="https://www.laojunshan.cn/nd.jsp?groupId=-1&id=1938" target="_blank" rel="noopener">官方游览路线</a>
-  <button id="full">全屏观看</button>
- </div>
- <p class="note">当前可直接使用的免费实景资源为公开发布的360°全景（目前该作品标注2个场景）；元豫宙是网易与河南文旅合作的三维数字景区入口。两者均为第三方资源，本页面不冒充完整实景扫描模型。</p>
+<div id="scene">
+ <iframe id="tour" title="老君山360度实景全景" src="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" allow="fullscreen; gyroscope; accelerometer; autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 </div>
+<header class="top"><h1>云游老君山</h1><div class="sub">LAOJUN MOUNTAIN · 360° PANORAMA</div></header>
+<div id="hint">在画面上拖动环视 · 点击全景内的热点切换场景</div>
+<section id="guide" aria-label="老君山实景导览">
+ <div class="guidehead"><strong>金顶道观群 · 实景导览</strong><button class="close" id="closeGuide">收起</button></div>
+ <p>老君山金顶建筑依山势而建。下面是景区官方介绍中的主要建筑，供你在全景中辨认。</p>
+ <div class="sites">
+  <div class="site"><b>南天门</b><span>依山势而建，是进入金顶道观群的重要入口。</span></div>
+  <div class="site"><b>老君庙</b><span>山顶主庙，供奉太上老君。</span></div>
+  <div class="site"><b>道德府</b><span>金顶道观群的重要宫殿建筑。</span></div>
+  <div class="site"><b>五母金殿</b><span>重檐十字脊建筑，是金顶标志性殿宇之一。</span></div>
+  <div class="site"><b>亮宝台</b><span>金顶之一，可远眺群峰与云海。</span></div>
+  <div class="site"><b>玉皇顶</b><span>与亮宝台、五母金殿构成金顶景观核心。</span></div>
+ </div>
+ <p>操作提示：手指在全景画面上左右拖动可环视；支持陀螺仪的设备可尝试转动手机。全景作品目前只有两个实景点，点击画面中的场景热点可切换。</p>
+ <div class="links">
+  <a href="https://www.laojunshan.cn/nd.jsp?id=596" target="_blank" rel="noopener">官方建筑介绍</a>
+  <a href="https://fuxi.netease.com/case/50" target="_blank" rel="noopener">网易元豫宙</a>
+ </div>
+</section>
+<div id="fallback"><b>全景加载可能受限</b><p>如果画面一直空白，可能是手机浏览器限制了第三方全景嵌入。请直接打开全景页面，效果通常更稳定。</p><a href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">单独打开360°全景</a></div>
+<nav class="toolbar" aria-label="体验控制">
+ <a class="main" href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">独立打开全景</a>
+ <button id="guideBtn">实景导览</button>
+ <button id="full">全屏</button>
+</nav>
 <script>
 const frame=document.getElementById('tour');
-document.getElementById('full').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await (document.getElementById('scene').requestFullscreen?.()||frame.requestFullscreen?.());else await document.exitFullscreen()}catch(e){window.open('https://vr.he29.com/index/play/tour.html?id=656da7505c29d52','_blank','noopener')}});
-setTimeout(()=>{document.getElementById('fallback').style.display='block'},6500);
+const guide=document.getElementById('guide');
+const guideBtn=document.getElementById('guideBtn');
+guideBtn.addEventListener('click',()=>{guide.classList.toggle('open');guideBtn.textContent=guide.classList.contains('open')?'收起导览':'实景导览'});
+document.getElementById('closeGuide').addEventListener('click',()=>{guide.classList.remove('open');guideBtn.textContent='实景导览'});
+document.getElementById('full').addEventListener('click',async()=>{
+ try{
+  if(document.fullscreenElement){await document.exitFullscreen();return}
+  const target=frame.requestFullscreen?frame:document.getElementById('scene');
+  if(target.requestFullscreen)await target.requestFullscreen();else window.open(frame.src,'_blank','noopener');
+ }catch(e){window.open(frame.src,'_blank','noopener')}
+});
+const hint=document.getElementById('hint');
+setTimeout(()=>{hint.style.opacity='0';setTimeout(()=>hint.remove(),600)},6500);
+setTimeout(()=>{if(!frame.dataset.loaded)document.getElementById('fallback').style.display='block'},12000);
+frame.addEventListener('load',()=>{frame.dataset.loaded='1';document.getElementById('fallback').style.display='none'});
 </script>
 </body>
 </html>
