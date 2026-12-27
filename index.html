@@ -62,14 +62,13 @@ button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:
   style:{
    version:8,
    sources:{
-    satellite:{type:'raster',tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
+    satellite:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
     dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'Elevation © AWS Terrain Tiles'}
    },
    layers:[
     {id:'satellite',type:'raster',source:'satellite',paint:{'raster-saturation':-0.18,'raster-contrast':0.12,'raster-brightness-max':0.92}},
     {id:'terrain-shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.28,'hillshade-shadow-color':'#34414a','hillshade-highlight-color':'#f3f5f5','hillshade-illumination-direction':315}}
    ],
-   terrain:{source:'dem',exaggeration:1.45}
   },
   center:center,zoom:15.2,pitch:78,bearing:18,
   maxPitch:85,minZoom:13,maxZoom:18,
@@ -78,8 +77,8 @@ button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:
  });
  map.addControl(new maplibregl.NavigationControl({showCompass:false,showZoom:false}),'top-right');
  let ready=false,yaw=18,pitch=78,running=false,joy={x:0,y:0},lastFrame=0;
- map.on('load',()=>{ready=true;document.getElementById('status').textContent='已载入真实山体起伏与卫星地表影像';map.setFog({color:'#d7e0e5','high-color':'#b7cbd6','horizon-blend':0.12,'space-color':'#b8cbd5','star-intensity':0});});
- map.on('error',e=>{if(!ready){fail.style.display='block';fail.textContent='地形或卫星影像加载异常：'+(e.error?.message||'网络连接失败')+'。可刷新重试。';}});
+ map.on('load',()=>{ready=true;document.getElementById('status').textContent='地图已启动，正在加载卫星影像…';try{map.setTerrain({source:'dem',exaggeration:1.45});}catch(err){document.getElementById('status').textContent='卫星地图已启动；地形增强暂不可用';}map.setFog({color:'#d7e0e5','high-color':'#b7cbd6','horizon-blend':0.12,'space-color':'#b8cbd5','star-intensity':0});});
+ map.on('error',e=>{const msg=e.error?.message||'未知地图错误';document.getElementById('status').textContent='地图资源加载异常：'+msg.slice(0,90);fail.style.display='block';fail.textContent='地图资源加载异常：'+msg+'。如果卫星图层未显示，请刷新重试。';});
  document.getElementById('start').onclick=e=>{e.preventDefault();document.getElementById('cover').style.display='none';if(ready)document.getElementById('status').textContent='真实地形漫游已开始';};
  const stick=document.getElementById('stick'),knob=document.getElementById('knob');let stickOn=false;
  function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.min(43,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*m/43;joy.y=Math.sin(a)*m/43;knob.style.transform='translate('+joy.x*39+'px,'+joy.y*39+'px)';}
