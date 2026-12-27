@@ -35,12 +35,12 @@ function pavilion(name,x,z,s=1,cross=false){const g=new THREE.Group();g.position
 }
 function createScene(){pavilion('老君庙',0,0,1);pavilion('道德府',-90,-55,.72);pavilion('亮宝台',105,-42,.67);pavilion('玉皇顶',185,55,.62);pavilion('五母金殿',-180,125,.76,true);
  // South Heaven Gate and the traditional 66-step approach (layout is provisional).
- const gate=new THREE.Group();gate.position.set(0,heightAt(0,92),92);scene.add(gate);
+ const gate=new THREE.Group();gate.position.set(0,heightAt(0,-92),-92);scene.add(gate);
  box(gate,-13,5,0,2.4,10,2.4,red);box(gate,13,5,0,2.4,10,2.4,red);box(gate,0,10,0,31,1.8,4,gold);
  roof(gate,0,11,0,35,9,6,gold2,'hip');
- for(let i=0;i<66;i++){const z=98+i*1.05;box(scene,0,heightAt(0,z)+.38,z,28,.7,1.05,stone);}
+ for(let i=0;i<66;i++){const z=-98-i*1.05;box(scene,0,heightAt(0,z)+.38,z,28,.7,1.05,stone);}
  for(let i=0;i<170;i++){const a=i*2.399,r=280+(i%7)*35,x=Math.cos(a)*r,z=Math.sin(a)*r,y=heightAt(x,z),tree=new THREE.Group();tree.position.set(x,y,z);const t=new THREE.Mesh(new THREE.CylinderGeometry(1,1.5,8,5),trunk);t.position.y=4;tree.add(t);for(let j=0;j<3;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(7-j,15,6),pineMat);c.position.y=9+j*5;tree.add(c);}scene.add(tree);}
- player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.2,4,8),mat(0x314d68));body.position.y=2.1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),mat(0xe0b895));head.position.y=4;player.add(head);box(player,0,2.1,.85,1.35,1.8,.7,red);player.position.set(0,heightAt(0,190),190);scene.add(player);}
+ player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.2,4,8),mat(0x314d68));body.position.y=2.1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),mat(0xe0b895));head.position.y=4;player.add(head);box(player,0,2.1,.85,1.35,1.8,.7,red);player.position.set(0,heightAt(0,-210),-210);scene.add(player);}
 $('stick').addEventListener('pointerdown',e=>{$('stick').setPointerCapture(e.pointerId);drag='move';moveStick(e);});$('stick').addEventListener('pointermove',e=>{if(drag==='move')moveStick(e);});$('stick').addEventListener('pointerup',()=>{drag=null;stick={x:0,y:0};$('knob').style.transform='translate(0,0)';});
 function moveStick(e){const r=$('stick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);stick={x:Math.cos(a)*m/42,y:Math.sin(a)*m/42};$('knob').style.transform='translate('+stick.x*38+'px,'+stick.y*38+'px)';}
 $('look').addEventListener('pointerdown',e=>{drag='look';lookLast={x:e.clientX,y:e.clientY};$('look').setPointerCapture(e.pointerId);});$('look').addEventListener('pointermove',e=>{if(drag==='look'&&lookLast){const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;yaw-=dx*.004;pitch=Math.max(-.1,Math.min(.72,pitch-dy*.003));lookLast={x:e.clientX,y:e.clientY};}});$('look').addEventListener('pointerup',()=>{drag=null;lookLast=null;});
