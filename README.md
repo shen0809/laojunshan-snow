@@ -17,11 +17,11 @@
 
 1. 大疆官方项目介绍提到：中国老君山金顶古建筑使用 DJI Matrice 4E 采集数据，并通过 3D Gaussian Splatting 重建。
 2. 大疆行业应用账号发布了《当老君山遇到 3D 高斯泼溅，细节拉满太真实了》项目视频，介绍了老君山毫米级分辨率数据采集和重建。
-3. 上述介绍和视频证明相关重建项目存在，但目前本仓库尚未取得可公开下载的老君山模型文件，也未取得网页展示授权。
+3. 上述视频于 2025-07-25 发布，明确介绍了老君山毫米级分辨率数据采集及大疆智图 3D 高斯泼溅重建，并提供项目咨询表单。它证明项目存在，但不代表模型文件可公开下载或已授权本仓库使用。联系申请草稿见 [MODEL_ASSET_REQUEST.md](MODEL_ASSET_REQUEST.md)。
 
 参考链接：
-- DJI 项目介绍：https://www.dji.com/dji-airport-campaign2026
-- DJI 行业应用项目视频：https://www.bilibili.com/video/BV1DJbCz8Era/
+- DJI 项目介绍：https://enterprise.dji.com/dji-terra
+- DJI 行业应用项目视频：https://www.bilibili.com/list/1923908090?bvid=BV1DJbCz8Era&oid=114908326859984
 - DJI Terra（支持 3D Gaussian Splatting，并可导出 PLY、B3DM/3D Tiles）：https://enterprise.dji.com/dji-terra
 
 ## 接入真实模型前的要求
