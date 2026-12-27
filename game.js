@@ -23,7 +23,7 @@ async function loadTerrain(){
 function heightAt(x,z){if(!heights)return 0;const u=(x/size+.5)*(N-1),v=(.5-z/size)*(N-1),ix=Math.max(0,Math.min(N-2,Math.floor(u))),iz=Math.max(0,Math.min(N-2,Math.floor(v))),fx=u-ix,fz=v-iz;const a=heights[iz*N+ix],b=heights[iz*N+ix+1],c=heights[(iz+1)*N+ix],d=heights[(iz+1)*N+ix+1],base=heights[(N>>1)*N+(N>>1)];return(a*(1-fx)+b*fx)*(1-fz)+(c*(1-fx)+d*fx)*fz-base;}
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function roof(g,x,y,z,w,d,ridge,m,style){const v=[],tri=(a,b,c)=>v.push(...a,...b,...c),e=[[-w/2,0,-d/2],[w/2,0,-d/2],[w/2,0,d/2],[-w/2,0,d/2]],a=[0,ridge,-d*.28],b=[0,ridge,d*.28];tri(e[0],a,b);tri(a,e[1],e[2]);tri(b,e[3],e[0]);tri(e[3],e[2],b);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:m.color,side:THREE.DoubleSide,roughness:.6}));mesh.position.set(x,y,z);mesh.castShadow=true;g.add(mesh);box(g,x,y-.15,z,w*1.12,.3,d*1.12,dark);for(const sx of [-1,1])for(const sz of [-1,1]){const p1=new THREE.Vector3(x+sx*w*.53,y,z+sz*d*.53),p2=new THREE.Vector3(x+sx*w*.58,y+.7,z+sz*d*.58),dir=p2.clone().sub(p1),post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,dir.length(),6),gold);post.position.copy(p1.add(p2).multiplyScalar(.5));post.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());g.add(post);}}
-function pavilion(name,x,z,s=1,cross=false){const g=new THREE.Group();g.position.set(x,heightAt(x,z)+.5,z);scene.add(g);const w=34*s,d=25*s,h=10*s;
+function pavilion(name,x,z,s=1,cross=false){const g=new THREE.Group();g.position.set(x,heightAt(x,z)+.5,z);g.rotation.y=Math.PI;scene.add(g);const w=34*s,d=25*s,h=10*s;
  box(g,0,.4*s,0,w+9*s,1.1*s,d+9*s,stone);box(g,0,1.2*s,0,w+5*s,1*s,d+5*s,pale);box(g,0,1.7*s,0,w,h,d,wall);
  for(let xx=-w*.43;xx<=w*.44;xx+=w*.215){box(g,xx,h*.5+1.7*s,-d/2-.2*s,.85*s,h+.3*s,.7*s,red);box(g,xx,h+1.6*s,-d/2-.25*s,2.2*s,.6*s,.7*s,gold);}
  box(g,0,2*s,-d/2-.45*s,w*.23,h*.76,.22*s,dark);
@@ -34,7 +34,11 @@ function pavilion(name,x,z,s=1,cross=false){const g=new THREE.Group();g.position
  const label=document.createElement('div');label.className='label';label.textContent=name;label.dataset.x=x;label.dataset.z=z;$('labels').appendChild(label);
 }
 function createScene(){pavilion('老君庙',0,0,1);pavilion('道德府',-90,-55,.72);pavilion('亮宝台',105,-42,.67);pavilion('玉皇顶',185,55,.62);pavilion('五母金殿',-180,125,.76,true);
- for(let i=0;i<14;i++){const z=100+i*7;box(scene,0,heightAt(0,z)+.6,z,38+i*1.2,.7,5,stone);}
+ // South Heaven Gate and the traditional 66-step approach (layout is provisional).
+ const gate=new THREE.Group();gate.position.set(0,heightAt(0,92),92);scene.add(gate);
+ box(gate,-13,5,0,2.4,10,2.4,red);box(gate,13,5,0,2.4,10,2.4,red);box(gate,0,10,0,31,1.8,4,gold);
+ roof(gate,0,11,0,35,9,6,gold2,'hip');
+ for(let i=0;i<66;i++){const z=98+i*1.05;box(scene,0,heightAt(0,z)+.38,z,28,.7,1.05,stone);}
  for(let i=0;i<170;i++){const a=i*2.399,r=280+(i%7)*35,x=Math.cos(a)*r,z=Math.sin(a)*r,y=heightAt(x,z),tree=new THREE.Group();tree.position.set(x,y,z);const t=new THREE.Mesh(new THREE.CylinderGeometry(1,1.5,8,5),trunk);t.position.y=4;tree.add(t);for(let j=0;j<3;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(7-j,15,6),pineMat);c.position.y=9+j*5;tree.add(c);}scene.add(tree);}
  player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.2,4,8),mat(0x314d68));body.position.y=2.1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),mat(0xe0b895));head.position.y=4;player.add(head);box(player,0,2.1,.85,1.35,1.8,.7,red);player.position.set(0,heightAt(0,190),190);scene.add(player);}
 $('stick').addEventListener('pointerdown',e=>{$('stick').setPointerCapture(e.pointerId);drag='move';moveStick(e);});$('stick').addEventListener('pointermove',e=>{if(drag==='move')moveStick(e);});$('stick').addEventListener('pointerup',()=>{drag=null;stick={x:0,y:0};$('knob').style.transform='translate(0,0)';});
