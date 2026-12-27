@@ -3,77 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101b22">
-<title>云游老君山｜沉浸式实景体验</title>
+<meta name="theme-color" content="#101a20">
+<title>云游老君山｜真实全景漫游</title>
 <style>
-:root{color-scheme:dark;--glass:#10212cdb;--line:#ffffff38;--gold:#d9b875}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b22;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
-#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#334d5a,#101b22 75%)}
-#tour{width:100%;height:100%;border:0;background:transparent;display:block}
-.top{position:fixed;z-index:3;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 15px 35px;background:linear-gradient(#071117d9,transparent);pointer-events:none}
-h1{font-size:18px;margin:0 0 3px;letter-spacing:.06em}.sub{font-size:10px;color:#d0dce1;letter-spacing:.04em}
-#hint{position:fixed;z-index:3;left:50%;top:76px;transform:translateX(-50%);padding:8px 12px;background:#07131cbb;border:1px solid var(--line);border-radius:20px;font-size:11px;white-space:nowrap;pointer-events:none;transition:opacity .5s}
-.toolbar{position:fixed;z-index:4;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:9px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 10px 36px #0008}
-button,a{font:inherit;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:#fff;background:#243d49;font-size:12px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;cursor:pointer}
-.toolbar .main{background:var(--gold);color:#1b1b17;border-color:#e9ce91;font-weight:800;flex:1}
-.toolbar button{min-width:76px}
-#guide{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));max-height:min(55vh,430px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:17px;background:#10212cf2;backdrop-filter:blur(16px);box-shadow:0 12px 42px #000a;display:none}
-#guide.open{display:block}.guidehead{display:flex;justify-content:space-between;align-items:center;gap:10px}.guidehead strong{font-size:15px}.close{min-height:32px;padding:5px 10px}
-#guide p{font-size:12px;line-height:1.7;color:#cbd8de;margin:9px 0}
-.sites{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.site{padding:10px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0a}.site b{display:block;font-size:12px;margin-bottom:3px}.site span{font-size:10px;line-height:1.5;color:#bdcbd2}
-.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.links a{flex:1}
-#fallback{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,88vw);padding:18px;border-radius:16px;background:#142a35f2;border:1px solid var(--line);box-shadow:0 12px 40px #0009;text-align:center;display:none}
-#fallback p{font-size:12px;line-height:1.65;color:#d3e0e5}
-@media(min-width:760px){.toolbar{left:auto;right:20px;bottom:20px;width:390px}.top{padding-left:22px}#guide{left:auto;right:20px;bottom:78px;width:390px}}
-@media(max-height:470px) and (orientation:landscape){.top{padding-top:6px}.toolbar{left:50%;right:auto;transform:translateX(-50%);width:min(520px,94vw);bottom:5px;padding:5px}.toolbar button,.toolbar a{min-height:34px;padding:6px 9px}#guide{bottom:52px;max-height:65vh}}
+:root{color-scheme:dark;--gold:#d8b875;--glass:rgba(10,22,29,.78);--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a20;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,#344a50,#101a20 75%)}
+#panorama{display:block;width:100%;height:100%;border:0;background:#101a20}
+header{position:fixed;z-index:3;top:0;left:0;right:0;padding:calc(15px + env(safe-area-inset-top)) 17px 38px;background:linear-gradient(#071116df,transparent);pointer-events:none}
+.brand{font-size:19px;font-weight:750;letter-spacing:.12em;text-shadow:0 2px 12px #000}
+.kicker{margin-top:4px;font-size:10px;letter-spacing:.16em;color:#e0d2ae}
+.status{position:fixed;z-index:3;top:calc(78px + env(safe-area-inset-top));left:14px;display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:30px;background:#07131ab8;backdrop-filter:blur(10px);font-size:10px;color:#e7e4db;pointer-events:none}
+.dot{width:6px;height:6px;border-radius:50%;background:#9dc8a7;box-shadow:0 0 10px #9dc8a7}
+.tip{position:fixed;z-index:3;top:calc(116px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:30px;background:#07131ab8;border:1px solid var(--line);font-size:11px;white-space:nowrap;color:#f2eee5;pointer-events:none;transition:opacity .5s}
+.controls{position:fixed;z-index:4;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:9px;border:1px solid var(--line);border-radius:17px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:0 12px 38px #0008}
+button,a{font:inherit;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-height:43px;color:#fff;background:#233b45;font-size:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.controls .primary{flex:1;background:linear-gradient(135deg,#e5cc91,#c7a45f);color:#1e1b14;border-color:#f1dba5;font-weight:800}
+#panel{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));max-height:min(66vh,540px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(11,25,33,.96);backdrop-filter:blur(18px);box-shadow:0 16px 48px #000a;display:none}
+#panel.show{display:block}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panelhead strong{font-size:15px}.close{min-height:32px;padding:5px 10px}
+#panel p{font-size:12px;line-height:1.75;color:#d1dce0;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.item{padding:11px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
+.item b{display:block;font-size:12px;margin-bottom:4px;color:#f0dfb8}
+.item span{font-size:10px;line-height:1.55;color:#c3d0d5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions a{flex:1}
+#warning{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);padding:18px;border:1px solid var(--line);border-radius:18px;background:#112630f5;box-shadow:0 15px 50px #000b;text-align:center;display:none}
+#warning p{font-size:12px;line-height:1.7;color:#d2dfe4}
+#warning a{background:var(--gold);color:#211d14;font-weight:700}
+footer{font-size:10px;color:#9fb0b8;margin-top:12px}
+@media(min-width:760px){.controls{left:auto;right:20px;bottom:20px;width:410px}.status{left:22px}header{padding-left:22px}#panel{left:auto;right:20px;bottom:78px;width:410px}}
+@media(max-height:480px) and (orientation:landscape){header{padding-top:7px}.controls{left:50%;right:auto;transform:translateX(-50%);width:min(520px,94vw);bottom:5px;padding:5px}.controls button,.controls a{min-height:35px;padding:6px 9px}#panel{bottom:54px;max-height:70vh}.status{top:58px}.tip{top:92px}}
 </style>
 </head>
 <body>
-<div id="scene">
- <iframe id="tour" title="老君山360度实景全景" src="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" allow="fullscreen; gyroscope; accelerometer; autoplay; xr-spatial-tracking" allowfullscreen></iframe>
-</div>
-<header class="top"><h1>云游老君山</h1><div class="sub">LAOJUN MOUNTAIN · 360° PANORAMA</div></header>
-<div id="hint">在画面上拖动环视 · 点击全景内的热点切换场景</div>
-<section id="guide" aria-label="老君山实景导览">
- <div class="guidehead"><strong>金顶道观群 · 实景导览</strong><button class="close" id="closeGuide">收起</button></div>
- <p>老君山金顶建筑依山势而建。下面是景区官方介绍中的主要建筑，供你在全景中辨认。</p>
- <div class="sites">
-  <div class="site"><b>南天门</b><span>依山势而建，是进入金顶道观群的重要入口。</span></div>
-  <div class="site"><b>老君庙</b><span>山顶主庙，供奉太上老君。</span></div>
-  <div class="site"><b>道德府</b><span>金顶道观群的重要宫殿建筑。</span></div>
-  <div class="site"><b>五母金殿</b><span>重檐十字脊建筑，是金顶标志性殿宇之一。</span></div>
-  <div class="site"><b>亮宝台</b><span>金顶之一，可远眺群峰与云海。</span></div>
-  <div class="site"><b>玉皇顶</b><span>与亮宝台、五母金殿构成金顶景观核心。</span></div>
+<main id="stage">
+ <iframe id="panorama" title="老君山真实360度全景" src="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" allow="fullscreen; gyroscope; accelerometer; autoplay; xr-spatial-tracking" allowfullscreen loading="eager"></iframe>
+</main>
+<header><div class="brand">云游老君山</div><div class="kicker">LAOJUN MOUNTAIN · IMMERSIVE PANORAMA</div></header>
+<div class="status"><i class="dot"></i>真实360°全景影像 · 在线漫游</div>
+<div class="tip" id="tip">手指拖动画面环视 · 点击全景中的热点切换场景</div>
+<section id="panel" aria-label="景区导览">
+ <div class="panelhead"><strong>金顶道观群 · 游览导览</strong><button class="close" id="close">收起</button></div>
+ <p>当前嵌入的是公开发布的老君山VR全景作品。作品目前提供2个全景场景；拖动画面可以环视，若画面内有热点，可点击热点切换视点。它是真实全景影像，不是可任意行走的完整三维数字孪生。</p>
+ <div class="grid">
+  <div class="item"><b>十里画屏</b><span>沿绝壁栈道观赏峰林与山势，是通往金顶的重要游览区域。</span></div>
+  <div class="item"><b>马鬃岭</b><span>老君山高处观景区域，可远眺伏牛山群峰。</span></div>
+  <div class="item"><b>金顶道观群</b><span>老君山标志性建筑群，包含老君庙、道德府等殿宇。</span></div>
+  <div class="item"><b>云海观景</b><span>天气适宜时，山峰在云雾间显现，形成层叠云海景观。</span></div>
  </div>
- <p>操作提示：手指在全景画面上左右拖动可环视；支持陀螺仪的设备可尝试转动手机。全景作品目前只有两个实景点，点击画面中的场景热点可切换。</p>
- <div class="links">
-  <a href="https://www.laojunshan.cn/nd.jsp?id=596" target="_blank" rel="noopener">官方建筑介绍</a>
-  <a href="https://fuxi.netease.com/case/50" target="_blank" rel="noopener">网易元豫宙</a>
+ <p>官方推荐路线：游客中心 → 一级索道 → 中天门 → 二级索道 → 云景天路 → 十里画屏 → 马鬃岭 → 金顶道观群。</p>
+ <div class="actions">
+  <a href="https://www.laojunshan.cn/nd.jsp?groupId=-1&id=1938" target="_blank" rel="noopener">官方游览线路</a>
+  <a href="https://fuxi.netease.com/case/50" target="_blank" rel="noopener">网易元豫宙参考</a>
  </div>
+ <footer>全景来源：芊云全景《老君山》，作者：汉昌。场景数量及作品信息以原平台为准。</footer>
 </section>
-<div id="fallback"><b>全景加载可能受限</b><p>如果画面一直空白，可能是手机浏览器限制了第三方全景嵌入。请直接打开全景页面，效果通常更稳定。</p><a href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">单独打开360°全景</a></div>
-<nav class="toolbar" aria-label="体验控制">
- <a class="main" href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">独立打开全景</a>
- <button id="guideBtn">实景导览</button>
- <button id="full">全屏</button>
+<div id="warning"><b>全景页面可能未能嵌入</b><p>部分手机浏览器会限制第三方全景页面。如果这里没有出现山景，请单独打开原始全景页面体验。</p><a href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">单独打开真实全景</a></div>
+<nav class="controls" aria-label="体验控制">
+ <a class="primary" href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">进入全景漫游</a>
+ <button id="guide">游览导览</button>
+ <button id="fullscreen">全屏</button>
 </nav>
 <script>
-const frame=document.getElementById('tour');
+const frame=document.getElementById('panorama');
+const panel=document.getElementById('panel');
 const guide=document.getElementById('guide');
-const guideBtn=document.getElementById('guideBtn');
-guideBtn.addEventListener('click',()=>{guide.classList.toggle('open');guideBtn.textContent=guide.classList.contains('open')?'收起导览':'实景导览'});
-document.getElementById('closeGuide').addEventListener('click',()=>{guide.classList.remove('open');guideBtn.textContent='实景导览'});
-document.getElementById('full').addEventListener('click',async()=>{
- try{
-  if(document.fullscreenElement){await document.exitFullscreen();return}
-  const target=frame.requestFullscreen?frame:document.getElementById('scene');
-  if(target.requestFullscreen)await target.requestFullscreen();else window.open(frame.src,'_blank','noopener');
+function togglePanel(force){const open=typeof force==='boolean'?force:!panel.classList.contains('show');panel.classList.toggle('show',open);guide.textContent=open?'收起导览':'游览导览'}
+guide.addEventListener('click',()=>togglePanel());
+document.getElementById('close').addEventListener('click',()=>togglePanel(false));
+document.getElementById('fullscreen').addEventListener('click',async()=>{
+ try{if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(frame.requestFullscreen)await frame.requestFullscreen();else await document.getElementById('stage').requestFullscreen()
  }catch(e){window.open(frame.src,'_blank','noopener')}
 });
-const hint=document.getElementById('hint');
-setTimeout(()=>{hint.style.opacity='0';setTimeout(()=>hint.remove(),600)},6500);
-setTimeout(()=>{if(!frame.dataset.loaded)document.getElementById('fallback').style.display='block'},12000);
-frame.addEventListener('load',()=>{frame.dataset.loaded='1';document.getElementById('fallback').style.display='none'});
+const tip=document.getElementById('tip');
+setTimeout(()=>{tip.style.opacity='0';setTimeout(()=>tip.remove(),600)},7000);
+// An iframe load event only confirms navigation, not that its cross-origin panorama rendered.
+let navigationStarted=false;
+frame.addEventListener('load',()=>{navigationStarted=true;document.getElementById('warning').style.display='none'});
+setTimeout(()=>{if(!navigationStarted)document.getElementById('warning').style.display='block'},15000);
 </script>
 </body>
 </html>
