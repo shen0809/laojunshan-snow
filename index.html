@@ -71,7 +71,6 @@ button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:
     {id:'terrain-shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.28,'hillshade-shadow-color':'#34414a','hillshade-highlight-color':'#f3f5f5','hillshade-illumination-direction':315}},
     {id:'mountain-trails-casing',type:'line',source:'osm','source-layer':'transportation','minzoom':13,filter:['match',['get','class'],['path','track','footway','steps'],true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#33291f','line-width':['interpolate',['linear'],['zoom'],13,1.2,17,4.5],'line-opacity':0.82}},
     {id:'mountain-trails',type:'line',source:'osm','source-layer':'transportation','minzoom':13,filter:['match',['get','class'],['path','track','footway','steps'],true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#f2d49a','line-width':['interpolate',['linear'],['zoom'],13,0.7,17,2.7],'line-opacity':0.95}},
-    {id:'local-place-labels',type:'symbol',source:'osm','source-layer':'poi','minzoom':14,filter:['all',['has','name']],layout:{'text-field':['get','name'],'text-size':['interpolate',['linear'],['zoom'],14,10,17,13],'text-font':['Noto Sans Regular'],'text-anchor':'top','text-offset':[0,0.6],'text-allow-overlap':false},paint:{'text-color':'#fff7df','text-halo-color':'#342d24','text-halo-width':1.5}}
    ],
   },
   center:center,zoom:16.2,pitch:68,bearing:18,
