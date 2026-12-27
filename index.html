@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>老君山·雪境实录｜第一人称探索</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c4d2;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 4px #18252c}
+#brand{position:absolute;top:env(safe-area-inset-top,10px);left:12px;padding:9px 12px;border:1px solid #ffffff66;border-radius:13px;background:#172b36a8;backdrop-filter:blur(8px);font-size:13px}
+#goal{position:absolute;top:env(safe-area-inset-top,10px);right:12px;padding:9px 12px;border:1px solid #ffffff66;border-radius:13px;background:#172b36a8;font-size:12px}
+#tip{position:absolute;top:64px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:#172b36a8;font-size:12px;white-space:nowrap}
+#stick{position:absolute;left:20px;bottom:26px;width:132px;height:132px;border-radius:50%;border:2px solid #ffffff80;background:#132b3644;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:38px;top:38px;width:52px;height:52px;border-radius:50%;background:#eaf4f0bb;border:2px solid white;box-shadow:0 3px 12px #0008}
+#look{position:absolute;right:12px;bottom:20px;width:142px;height:142px;border-radius:50%;border:1px solid #ffffff55;background:#132b3622;pointer-events:auto;touch-action:none}
+#look span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:#fff;text-align:center}
+#buttons{position:absolute;right:22px;bottom:178px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:12px;padding:9px 12px;font-size:12px}
+#status{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);padding:7px 12px;border-radius:10px;background:#172b36a8;font-size:12px;white-space:nowrap}
+#scene:target ~ #cover{display:none!important;pointer-events:none!important}
+#cover{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#182d3a99,#0d1c29eF)}
+.card{width:min(390px,100%);padding:23px;border-radius:22px;border:1px solid #ffffff55;background:#152b37ee;box-shadow:0 18px 60px #0008}
+.card h1{font-size:24px;margin:0 0 7px}.card p{font-size:13px;line-height:1.7;color:#d7e5ea}
+.card button{background:#d7b56d;color:#201b11;font-weight:800;border:0;padding:12px 20px;font-size:15px}
+.note{font-size:11px!important;color:#aebfc7!important}
+#err{display:none;color:#ffdbb8;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div id="brand"><b>老君山 · 雪境实录</b><br><span id="place">中天门山道</span></div>
+ <div id="goal">目标：探索十里画屏</div>
+ <div id="tip">左侧摇杆移动 · 右侧区域滑动转头</div>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="look"><span>滑动<br>转动视角</span></div>
+ <div id="buttons"><button id="run">切换跑步</button><button id="inspect">观察前方</button></div>
+ <div id="status">雪落在松枝上，山风从峰林间吹来</div>
+</div>
+<div id="scene" aria-hidden="true"></div>
+<div id="cover"><div class="card">
+<h1>❄️ 老君山 · 雪境实录</h1>
+<p>第一人称冬日山间探索。你将从中天门附近的雪道出发，沿着山脊栈道前往十里画屏，远处可见金顶方向。</p>
+<p>用左下角摇杆移动，右下角滑动转头。也可在电脑上用 WASD 移动、鼠标转向。</p>
+<a id="start" href="#scene" style="display:inline-block;text-decoration:none;border-radius:12px;padding:12px 20px;background:#d7b56d;color:#201b11;font-size:15px;font-weight:800">进入雪境</a>
+<p class="note">说明：这是程序生成的 3D 场景原型，以老君山官方景区资料中的峰林、悬崖栈道、雾凇和金顶为场景依据；并非实景扫描或精确地理复刻。加载需要网络连接 Three.js。</p>
+<p id="err"></p>
+</div></div>
+<div id="loadfail" style="display:none;position:fixed;z-index:10;inset:auto 12px 12px;padding:12px;background:#401f1fee;border:1px solid #ffc4a0;border-radius:12px;color:white;font:13px/1.5 system-ui">
+  3D 引擎加载失败。请确认手机已联网，并使用 Chrome 浏览器打开此文件；如果仍失败，请把这里的提示截图发给我。
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.1/three.min.js"
+ onerror="document.getElementById('loadfail').style.display='block';document.getElementById('loadfail').textContent='备用 3D 引擎地址也无法加载，请检查网络。'"></script>
+<script>
+const THREE = window.THREE;
+if (!THREE) {
+ const box=document.getElementById('loadfail');
+ box.style.display='block';
+ box.textContent='3D 引擎没有加载成功。请稍后重试或换一个浏览器打开。';
+ throw new Error('THREE global is unavailable');
+}
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xb8d0df);
+scene.fog=new THREE.FogExp2(0xc5d8e0,0.0105);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,500);
+camera.position.set(0,2.0,4);
+let renderer;
+try { renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',stencil:false,depth:true}); }
+catch(err) { document.getElementById('loadfail').style.display='block'; document.getElementById('loadfail').textContent='当前浏览器无法启动 WebGL 3D：'+err.message+'。请换用最新版 Chrome。'; throw err; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);document.getElementById('loadfail').style.display='none';
+renderer.shadowMap.enabled=false;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+document.body.insertBefore(renderer.domElement,document.getElementById('hud'));
+scene.add(new THREE.HemisphereLight(0xe8f5ff,0x64717a,2.0));
+const sun=new THREE.DirectionalLight(0xfff1d6,3.1);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const snow=mat(0xe7edf0),ice=mat(0xb9d1dc,.32),rock=mat(0x626d70),darkRock=mat(0x424d51),bark=mat(0x55483d),pine1=mat(0x344e4b),pine2=mat(0x49645f),gold=mat(0xc79c43,.38),wall=mat(0x9c8b70),red=mat(0x8d3327);
+function terrainH(x,z){return 1.3+Math.sin(z*.095)*1.2+Math.sin(x*.18+z*.07)*.7+Math.cos(x*.12-z*.11)*.55+Math.max(0,Math.abs(x)-15)*.24}
+function groundMesh(){
+ const n=120,size=150,geo=new THREE.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){let x=p.getX(i),z=-p.getY(i);p.setY(i,terrainH(x,z)-.7)}
+ geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat(0x71817d));m.receiveShadow=true;scene.add(m);
+}
+groundMesh();
+// Distant rugged mountain ridges
+function ridge(z,seed,height,span,color){
+ const pts=[],indices=[];const count=90;
+ for(let i=0;i<=count;i++){let x=-75+i*150/count;let y=height+Math.sin(i*.21+seed)*8+Math.sin(i*.63+seed*2)*4+Math.cos(i*.09)*5;pts.push(x,y,z)}
+ const verts=[];for(let i=0;i<=count;i++){let [x,y]=pts[i];verts.push(x,y, z+(Math.sin(i*.14+seed)*3));verts.push(x,-12,z+2)}
+ for(let i=0;i<count;i++){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();let mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide,flatShading:true}));scene.add(mesh);
+}
+ridge(-95,1,25,70,0x718893);ridge(-78,4,18,55,0x8299a0);ridge(-60,7,13,40,0x9bafb4);
+// Path: winding snow-covered stone walkway
+function pathX(z){return Math.sin(z*.075)*2.4+Math.sin(z*.19)*.45}
+function pathY(z){return terrainH(pathX(z),z)+.06}
+const pathPts=[];for(let z=-3;z<100;z+=1.2)pathPts.push(new THREE.Vector3(pathX(z),pathY(z),-z));
+const curve=new THREE.CatmullRomCurve3(pathPts);
+const pathGeo=new THREE.BufferGeometry().setFromPoints(curve.getPoints(500));
+const pathLine=new THREE.Mesh(new THREE.TubeGeometry(curve,500,1.8,8,false),mat(0xaaaead));pathLine.position.y=.03;pathLine.receiveShadow=true;scene.add(pathLine);
+// walkway edge parapets and timber supports
+for(let z=5;z<88;z+=3.2){for(const side of [-1,1]){
+ const x=pathX(z)+side*2.05,y=pathY(z);
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.13,.75,.13),bark);post.position.set(x,y+.35,-z);post.castShadow=true;scene.add(post);
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,3.2),bark);rail.position.set(x,y+.72,-z-1.4);rail.rotation.y=-Math.cos(z*.075)*.08;scene.add(rail);
+ }}
+// Rocks and craggy peaks with snow caps
+for(let i=0;i<65;i++){
+ const z=8+(i*1.91)%94,side=i%2?1:-1,x=pathX(z)+side*(4.5+(i%6)*1.5),y=terrainH(x,z)-.1;
+ const h=2.2+(i%7)*.75,r=.8+(i%5)*.48;
+ const g=new THREE.DodecahedronGeometry(r,1);const mesh=new THREE.Mesh(g,rock);mesh.position.set(x,y+h*.25,-z);mesh.scale.set(1,h/r,.9);mesh.rotation.set(i*.3,i*.8,i*.2);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+ const cap=new THREE.Mesh(new THREE.DodecahedronGeometry(r*.72,1),snow);cap.position.set(x,y+h*.77,-z);cap.scale.set(1,.38,.9);cap.castShadow=true;scene.add(cap);
+}
+// Frosted pines: layered irregular cones, trunk, snow on upper boughs
+for(let i=0;i<115;i++){
+ const z=7+(i*1.37)%100,side=(i%2?1:-1),x=pathX(z)+side*(3.4+(i%9)*1.25),y=terrainH(x,z)-.15;
+ const h=3.5+(i%6)*.55;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.10,.19,h*.38,7),bark);trunk.position.set(x,y+h*.19,-z);trunk.castShadow=true;scene.add(trunk);
+ for(let k=0;k<4;k++){
+  const rr=(1.35-k*.22),hh=1.65;
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(rr,hh,7),k%2?pine1:pine2);cone.position.set(x+(Math.sin(i+k)*.14),y+h*.32+k*.57,-z);cone.castShadow=true;cone.receiveShadow=true;scene.add(cone);
+  const dust=new THREE.Mesh(new THREE.ConeGeometry(rr*.78,hh*.55,7),snow);dust.position.set(x+.06,y+h*.43+k*.57,-z-.02);dust.castShadow=true;scene.add(dust);
+ }
+}
+// Distant Taoist temple complex on summit
+function buildHall(x,y,z,s=1){
+ const base=new THREE.Mesh(new THREE.BoxGeometry(5*s,2.5*s,4*s),wall);base.position.set(x,y+1.25*s,z);base.castShadow=true;scene.add(base);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(4.1*s,1.65*s,4),gold);roof.position.set(x,y+3.25*s,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
+ const ridge=new THREE.Mesh(new THREE.BoxGeometry(5.6*s,.16*s,.18*s),gold);ridge.position.set(x,y+4.03*s,z);scene.add(ridge);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.95*s,1.7*s,.08*s),red);door.position.set(x,y+.85*s,z+2.04*s);scene.add(door);
+}
+buildHall(-4,terrainH(-4,96),-96,1.6);buildHall(3,terrainH(3,96),-96,1.25);buildHall(9,terrainH(9,98),-98,1.05);
+// snowy stone lanterns along the trail
+for(let z=16;z<88;z+=18){let x=pathX(z)+3.1,y=pathY(z);let stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.2,6),darkRock);stem.position.set(x,y+.6,-z);scene.add(stem);let top=new THREE.Mesh(new THREE.BoxGeometry(.8,.18,.8),snow);top.position.set(x,y+1.28,-z);scene.add(top)}
+// snow particles
+const snowCount=850,positions=new Float32Array(snowCount*3),vel=[];
+for(let i=0;i<snowCount;i++){positions[i*3]=(Math.random()-.5)*85;positions[i*3+1]=Math.random()*35;positions[i*3+2]=-Math.random()*115;vel.push(.012+Math.random()*.025)}
+const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const flakes=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.09,transparent:true,opacity:.8}));scene.add(flakes);
+// first person state
+let yaw=0,pitch=-.05,walkSpeed=4.1,running=false,joy={x:0,y:0},pointer=null,keys={};
+const player={x:0,z:3};
+function updateCamera(dt){
+ const forward=-(joy.y||0),strafe=joy.x||0;
+ let kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),kz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ let f=forward+kz,s=strafe+kx,len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+ const sp=walkSpeed*(running?1.75:1);
+ player.x+= (Math.sin(yaw)*f+Math.cos(yaw)*s)*sp*dt;
+ player.z-= (Math.cos(yaw)*f-Math.sin(yaw)*s)*sp*dt;
+ player.z=Math.max(-91,Math.min(5,player.z));player.x=Math.max(-12,Math.min(12,player.x));
+ // gently keep traveler on trail corridor
+ const px=pathX(-player.z);if(Math.abs(player.x-px)>7)player.x+=(px-player.x)*Math.min(1,dt*1.5);
+ const moving=len>.05;const bob=moving?Math.sin(performance.now()*.012)*(running?.075:.035):0;
+ camera.position.set(player.x,pathY(-player.z)+1.68+bob,-player.z);
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ document.getElementById('place').textContent=player.z<-72?'金顶方向山脊':player.z<-28?'十里画屏峰林栈道':'中天门山道';
+}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;updateCamera(dt);
+ const p=snowGeo.attributes.position;for(let i=0;i<snowCount;i++){let j=i*3;p.array[j+1]-=vel[i]*60*dt;p.array[j]+=.08*dt;if(p.array[j+1]<0){p.array[j+1]=35;p.array[j+2]=-Math.random()*110;p.array[j]=(Math.random()-.5)*85}}p.needsUpdate=true;
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const box=document.getElementById('loadfail');box.style.display='block';box.textContent='手机图形资源不足，3D 画面暂时停止。请关闭其他网页后重新打开。'});
+addEventListener('error',e=>{const box=document.getElementById('loadfail');box.style.display='block';box.textContent='页面运行出错：'+(e.message||'未知错误')});
+addEventListener('unhandledrejection',e=>{const box=document.getElementById('loadfail');box.style.display='block';box.textContent='3D 资源加载失败：'+(e.reason?.message||String(e.reason))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');let stickOn=false;
+function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.min(43,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*m/43;joy.y=Math.sin(a)*m/43;knob.style.transform=`translate(${joy.x*39}px,${joy.y*39}px)`}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);stickOn=true;stickMove(e)});stick.addEventListener('pointermove',e=>{if(stickOn)stickMove(e)});function stopStick(){stickOn=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
+const look=document.getElementById('look');let last=null;look.addEventListener('pointerdown',e=>{look.setPointerCapture(e.pointerId);last={x:e.clientX,y:e.clientY}});look.addEventListener('pointermove',e=>{if(last){yaw-=(e.clientX-last.x)*.006;pitch=Math.max(-1.15,Math.min(1.15,pitch-(e.clientY-last.y)*.004));last={x:e.clientX,y:e.clientY}}});look.addEventListener('pointerup',()=>last=null);look.addEventListener('pointercancel',()=>last=null);
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='ShiftLeft')running=true});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft')running=false});
+document.getElementById('run').onclick=()=>{running=!running;document.getElementById('run').textContent=running?'切换走路':'切换跑步'};
+document.getElementById('inspect').onclick=()=>{pitch=-.12;document.getElementById('status').textContent='远处是覆雪的花岗岩峰林，栈道沿山脊蜿蜒';setTimeout(()=>document.getElementById('status').textContent='雪落在松枝上，山风从峰林间吹来',2800)};
+
+</script>
+</body></html>
