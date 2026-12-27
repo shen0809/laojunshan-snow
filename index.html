@@ -35,6 +35,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #warning p{font-size:12px;line-height:1.7;color:#d2dfe4}
 #warning a{background:var(--gold);color:#211d14;font-weight:700}
 footer{font-size:10px;color:#9fb0b8;margin-top:12px}
+body.immersive header,body.immersive .status,body.immersive .tip,body.immersive .controls,body.immersive #panel{opacity:0;pointer-events:none;transition:opacity .25s}
+#exitImmersive{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));right:12px;display:none;background:#07131ad9;border-color:#ffffff55;backdrop-filter:blur(12px)}
+body.immersive #exitImmersive{display:inline-flex}
 @media(min-width:760px){.controls{left:auto;right:20px;bottom:20px;width:410px}.status{left:22px}header{padding-left:22px}#panel{left:auto;right:20px;bottom:78px;width:410px}}
 @media(max-height:480px) and (orientation:landscape){header{padding-top:7px}.controls{left:50%;right:auto;transform:translateX(-50%);width:min(520px,94vw);bottom:5px;padding:5px}.controls button,.controls a{min-height:35px;padding:6px 9px}#panel{bottom:54px;max-height:70vh}.status{top:58px}.tip{top:92px}}
 </style>
@@ -62,6 +65,7 @@ footer{font-size:10px;color:#9fb0b8;margin-top:12px}
  </div>
  <footer>全景来源：芊云全景《老君山》，作者：汉昌。场景数量及作品信息以原平台为准。</footer>
 </section>
+<button id="exitImmersive" aria-label="退出沉浸模式">退出沉浸</button>
 <div id="warning"><b>全景页面可能未能嵌入</b><p>部分手机浏览器会限制第三方全景页面。如果这里没有出现山景，请单独打开原始全景页面体验。</p><a href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">单独打开真实全景</a></div>
 <nav class="controls" aria-label="体验控制">
  <a class="primary" href="https://vr.he29.com/index/play/tour.html?id=656da7505c29d52" target="_blank" rel="noopener">进入全景漫游</a>
@@ -76,10 +80,16 @@ function togglePanel(force){const open=typeof force==='boolean'?force:!panel.cla
 guide.addEventListener('click',()=>togglePanel());
 document.getElementById('close').addEventListener('click',()=>togglePanel(false));
 document.getElementById('fullscreen').addEventListener('click',async()=>{
- try{if(document.fullscreenElement){await document.exitFullscreen();return}
- if(frame.requestFullscreen)await frame.requestFullscreen();else await document.getElementById('stage').requestFullscreen()
- }catch(e){window.open(frame.src,'_blank','noopener')}
+ try{
+  const target=document.documentElement;
+  if(!document.fullscreenElement){await target.requestFullscreen();document.body.classList.add('immersive');
+   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+  }else{await document.exitFullscreen()}
+ }catch(e){document.body.classList.toggle('immersive')}
 });
+function leaveImmersive(){document.body.classList.remove('immersive');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
+document.getElementById('exitImmersive').addEventListener('click',leaveImmersive);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('immersive')});
 const tip=document.getElementById('tip');
 setTimeout(()=>{tip.style.opacity='0';setTimeout(()=>tip.remove(),600)},7000);
 // An iframe load event only confirms navigation, not that its cross-origin panorama rendered.
