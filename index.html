@@ -186,7 +186,7 @@ button{border:1px solid #ffffff90;background:#19323dc9;color:#fff;border-radius:
       const x=-20+i*3.7;box(root,x,.28,18,.34,.56,1.0,stone);
     }
     // Floating labels are avoided; the geometry remains unobstructed.
-    const mc=maplibregl.MercatorCoordinate.fromLngLat({lng:center[0],lat:center[1]},0);
+    const mc=maplibregl.MercatorCoordinate.fromLngLat({lng:center[0],lat:center[1]},2173*3.2);
     const s=mc.meterInMercatorCoordinateUnits();
     const model=new T.Matrix4().makeTranslation(mc.x,mc.y,mc.z)
       .multiply(new T.Matrix4().makeRotationX(-Math.PI/2))
